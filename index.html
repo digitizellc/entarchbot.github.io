@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EntArchBot — Autonomous Enterprise Architecture Documentation</title>
+  <meta name="description" content="EntArchBot autonomously documents your enterprise architecture and data flows. It works 24/7 — even while your team sleeps — keeping docs in sync with every code and infrastructure change." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="#" class="navbar__logo">
+        <span class="navbar__logo-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#logo-grad)" />
+            <path d="M9 11h14M9 16h10M9 21h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="23" cy="16" r="3" fill="#fff" opacity=".85"/>
+            <defs><linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+          </svg>
+        </span>
+        <span class="navbar__logo-text">EntArchBot</span>
+      </a>
+      <ul class="navbar__links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+      <div class="navbar__actions">
+        <a href="#cta" class="btn btn--sm btn--primary">Request Demo</a>
+        <button class="navbar__hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <header class="hero" id="hero">
+    <div class="hero__bg-grid" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <div class="hero__content reveal">
+        <span class="badge">Autonomous Documentation Bot</span>
+        <h1 class="hero__title">
+          Your Architecture Docs,<br />
+          <span class="gradient-text">Always Up to Date.</span>
+        </h1>
+        <p class="hero__subtitle">
+          EntArchBot watches your source code and infrastructure 24/7 — autonomously generating and updating enterprise architecture diagrams, data-flow documentation, and dependency maps. Even while your team sleeps.
+        </p>
+        <div class="hero__ctas">
+          <a href="#cta" class="btn btn--primary btn--lg">Request a Demo</a>
+          <a href="#how-it-works" class="btn btn--outline btn--lg">See How It Works</a>
+        </div>
+        <p class="hero__note">Built for teams of 50+ &middot; Monthly token credits &middot; Pay as you scale</p>
+      </div>
+      <div class="hero__visual reveal reveal--delay-1">
+        <div class="hero__terminal">
+          <div class="terminal__bar">
+            <span class="terminal__dot terminal__dot--red"></span>
+            <span class="terminal__dot terminal__dot--yellow"></span>
+            <span class="terminal__dot terminal__dot--green"></span>
+            <span class="terminal__title">entarchbot — live</span>
+          </div>
+          <div class="terminal__body">
+            <div class="terminal__line"><span class="terminal__prompt">$</span> entarchbot watch --repo myorg/platform</div>
+            <div class="terminal__line terminal__line--info"><span class="terminal__icon">&#x1f50d;</span> Scanning 1,247 files across 38 services…</div>
+            <div class="terminal__line terminal__line--success"><span class="terminal__icon">&#x2705;</span> Detected infrastructure change: <code>terraform/vpc.tf</code></div>
+            <div class="terminal__line terminal__line--success"><span class="terminal__icon">&#x2705;</span> Updated data-flow diagram: <code>order-service → payment-api</code></div>
+            <div class="terminal__line terminal__line--info"><span class="terminal__icon">&#x1f4c4;</span> Generated 12 architecture docs in 4.2s</div>
+            <div class="terminal__line terminal__line--accent"><span class="terminal__icon">&#x1f680;</span> Documentation pushed to Confluence &amp; GitHub Wiki</div>
+            <div class="terminal__line"><span class="terminal__prompt">$</span> <span class="terminal__cursor">|</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero__scroll-hint" aria-hidden="true">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
+    </div>
+  </header>
+
+  <!-- ===================== LOGOS ===================== -->
+  <section class="logos">
+    <div class="container">
+      <p class="logos__label">Integrates with your stack</p>
+      <div class="logos__row">
+        <span class="logos__item">GitHub</span>
+        <span class="logos__item">GitLab</span>
+        <span class="logos__item">Terraform</span>
+        <span class="logos__item">AWS</span>
+        <span class="logos__item">Azure</span>
+        <span class="logos__item">GCP</span>
+        <span class="logos__item">Kubernetes</span>
+        <span class="logos__item">Confluence</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES ===================== -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="badge">Features</span>
+        <h2 class="section-title">Documentation That Never Falls Behind</h2>
+        <p class="section-subtitle">EntArchBot eliminates stale docs by continuously monitoring your codebase and infrastructure, then auto-generating accurate, beautiful documentation.</p>
+      </div>
+      <div class="features__grid">
+        <!-- Feature 1 -->
+        <div class="feature-card reveal">
+          <div class="feature-card__icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M14 8v6l4 2"/></svg>
+          </div>
+          <h3 class="feature-card__title">24/7 Autonomous Monitoring</h3>
+          <p class="feature-card__desc">Watches every commit, PR, and infrastructure change around the clock. Your docs update while your team sleeps.</p>
+        </div>
+        <!-- Feature 2 -->
+        <div class="feature-card reveal reveal--delay-1">
+          <div class="feature-card__icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14h6l3-9 4 18 3-9h6"/></svg>
+          </div>
+          <h3 class="feature-card__title">Live Data-Flow Diagrams</h3>
+          <p class="feature-card__desc">Auto-generates data-flow diagrams showing how data moves between services, databases, APIs, and external systems.</p>
+        </div>
+        <!-- Feature 3 -->
+        <div class="feature-card reveal reveal--delay-2">
+          <div class="feature-card__icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="22" height="22" rx="4"/><path d="M9 9h10M9 14h7M9 19h10"/></svg>
+          </div>
+          <h3 class="feature-card__title">Enterprise Architecture Maps</h3>
+          <p class="feature-card__desc">Generates TOGAF-aligned architecture diagrams — from business capability maps to technology reference models.</p>
+        </div>
+        <!-- Feature 4 -->
+        <div class="feature-card reveal">
+          <div class="feature-card__icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 14l7-7 5 5 10-10"/><path d="M18 4h7v7"/></svg>
+          </div>
+          <h3 class="feature-card__title">Change Impact Analysis</h3>
+          <p class="feature-card__desc">Instantly understand the blast radius of any code or infra change — which services, data flows, and teams are affected.</p>
+        </div>
+        <!-- Feature 5 -->
+        <div class="feature-card reveal reveal--delay-1">
+          <div class="feature-card__icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3v22M3 14h22"/><circle cx="14" cy="14" r="11"/></svg>
+          </div>
+          <h3 class="feature-card__title">Multi-Cloud & Hybrid</h3>
+          <p class="feature-card__desc">Supports AWS, Azure, GCP, and on-prem. Maps cross-cloud dependencies and hybrid architecture flows.</p>
+        </div>
+        <!-- Feature 6 -->
+        <div class="feature-card reveal reveal--delay-2">
+          <div class="feature-card__icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 14a9 9 0 0 1 18 0"/><path d="M8 14a6 6 0 0 1 12 0"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg>
+          </div>
+          <h3 class="feature-card__title">Publish Anywhere</h3>
+          <p class="feature-card__desc">Push generated docs to Confluence, Notion, GitHub Wiki, or your own portal via webhooks and API.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="badge">How It Works</span>
+        <h2 class="section-title">Three Steps to Living Documentation</h2>
+        <p class="section-subtitle">Set it up once and never worry about stale docs again.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step__number">1</div>
+          <div class="step__content">
+            <h3>Connect Your Repos & Infra</h3>
+            <p>Link your GitHub, GitLab, or Bitbucket repos. Connect your cloud provider (AWS, Azure, GCP) and IaC tools like Terraform or Pulumi.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal--delay-1">
+          <div class="step__number">2</div>
+          <div class="step__content">
+            <h3>Bot Scans & Understands</h3>
+            <p>EntArchBot analyzes your source code, API contracts, database schemas, infrastructure configs, and CI/CD pipelines to build a complete architecture model.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal--delay-2">
+          <div class="step__number">3</div>
+          <div class="step__content">
+            <h3>Docs Auto-Update on Every Change</h3>
+            <p>When code or infrastructure changes, the bot detects it, regenerates affected documentation, and publishes it — all autonomously, 24/7.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ARCHITECTURE SHOWCASE ===================== -->
+  <section class="architecture" id="architecture">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="badge">See It In Action</span>
+        <h2 class="section-title">Auto-Generated Architecture View</h2>
+        <p class="section-subtitle">A live preview of what EntArchBot produces from your codebase.</p>
+      </div>
+      <div class="arch-diagram reveal">
+        <div class="arch-diagram__canvas">
+          <!-- Row 1: Sources -->
+          <div class="arch-node arch-node--source" style="--col:1;--row:1;">
+            <div class="arch-node__icon">&#128187;</div>
+            <span>Frontend App</span>
+          </div>
+          <div class="arch-node arch-node--source" style="--col:3;--row:1;">
+            <div class="arch-node__icon">&#128241;</div>
+            <span>Mobile App</span>
+          </div>
+          <div class="arch-node arch-node--source" style="--col:5;--row:1;">
+            <div class="arch-node__icon">&#127760;</div>
+            <span>3rd-Party API</span>
+          </div>
+          <!-- Row 2: Gateway -->
+          <div class="arch-node arch-node--gateway" style="--col:3;--row:2;">
+            <div class="arch-node__icon">&#9889;</div>
+            <span>API Gateway</span>
+          </div>
+          <!-- Row 3: Services -->
+          <div class="arch-node arch-node--service" style="--col:1;--row:3;">
+            <div class="arch-node__icon">&#128230;</div>
+            <span>Order Service</span>
+          </div>
+          <div class="arch-node arch-node--service" style="--col:3;--row:3;">
+            <div class="arch-node__icon">&#128179;</div>
+            <span>Payment Service</span>
+          </div>
+          <div class="arch-node arch-node--service" style="--col:5;--row:3;">
+            <div class="arch-node__icon">&#128100;</div>
+            <span>User Service</span>
+          </div>
+          <!-- Row 4: Data -->
+          <div class="arch-node arch-node--data" style="--col:1;--row:4;">
+            <div class="arch-node__icon">&#128451;</div>
+            <span>PostgreSQL</span>
+          </div>
+          <div class="arch-node arch-node--data" style="--col:3;--row:4;">
+            <div class="arch-node__icon">&#9889;</div>
+            <span>Redis Cache</span>
+          </div>
+          <div class="arch-node arch-node--data" style="--col:5;--row:4;">
+            <div class="arch-node__icon">&#128451;</div>
+            <span>MongoDB</span>
+          </div>
+          <!-- Animated connections rendered via CSS -->
+          <svg class="arch-lines" viewBox="0 0 600 400" preserveAspectRatio="none">
+            <!-- Sources to Gateway -->
+            <line x1="100" y1="80" x2="300" y2="160" class="arch-line" />
+            <line x1="300" y1="80" x2="300" y2="160" class="arch-line arch-line--delay-1" />
+            <line x1="500" y1="80" x2="300" y2="160" class="arch-line arch-line--delay-2" />
+            <!-- Gateway to Services -->
+            <line x1="300" y1="200" x2="100" y2="270" class="arch-line arch-line--delay-1" />
+            <line x1="300" y1="200" x2="300" y2="270" class="arch-line" />
+            <line x1="300" y1="200" x2="500" y2="270" class="arch-line arch-line--delay-2" />
+            <!-- Services to Data -->
+            <line x1="100" y1="320" x2="100" y2="370" class="arch-line" />
+            <line x1="300" y1="320" x2="300" y2="370" class="arch-line arch-line--delay-1" />
+            <line x1="500" y1="320" x2="500" y2="370" class="arch-line arch-line--delay-2" />
+          </svg>
+        </div>
+        <p class="arch-diagram__caption">Automatically discovered microservice architecture with data-flow connections</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats__grid">
+        <div class="stat reveal">
+          <span class="stat__number" data-target="98">0</span><span class="stat__suffix">%</span>
+          <span class="stat__label">Doc Accuracy</span>
+        </div>
+        <div class="stat reveal reveal--delay-1">
+          <span class="stat__number" data-target="40">0</span><span class="stat__suffix">hrs/mo</span>
+          <span class="stat__label">Saved Per Team</span>
+        </div>
+        <div class="stat reveal reveal--delay-2">
+          <span class="stat__number" data-target="200">0</span><span class="stat__suffix">+</span>
+          <span class="stat__label">Enterprise Customers</span>
+        </div>
+        <div class="stat reveal reveal--delay-3">
+          <span class="stat__number" data-target="24">0</span><span class="stat__suffix">/7</span>
+          <span class="stat__label">Autonomous Operation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TESTIMONIALS ===================== -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="badge">What Teams Say</span>
+        <h2 class="section-title">Trusted by Architecture Teams</h2>
+      </div>
+      <div class="testimonials__grid">
+        <div class="testimonial-card reveal">
+          <p class="testimonial-card__quote">"We used to spend days updating architecture docs after every sprint. EntArchBot does it in seconds — and the diagrams are better than what we drew manually."</p>
+          <div class="testimonial-card__author">
+            <div class="testimonial-card__avatar">SC</div>
+            <div>
+              <strong>Sarah Chen</strong>
+              <span>VP of Engineering, Finova</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal reveal--delay-1">
+          <p class="testimonial-card__quote">"The autonomous monitoring is a game changer. I wake up to perfectly updated data-flow docs every morning — even after late-night deployments."</p>
+          <div class="testimonial-card__author">
+            <div class="testimonial-card__avatar">MR</div>
+            <div>
+              <strong>Marcus Reeves</strong>
+              <span>Enterprise Architect, Cloudtrek</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal reveal--delay-2">
+          <p class="testimonial-card__quote">"EntArchBot found dependencies between services we didn't even know existed. It's like having a senior architect that never takes a day off."</p>
+          <div class="testimonial-card__author">
+            <div class="testimonial-card__avatar">AL</div>
+            <div>
+              <strong>Aisha Lopez</strong>
+              <span>CTO, NexaHealth</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRICING ===================== -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="badge">Pricing</span>
+        <h2 class="section-title">Token Credits That Scale With You</h2>
+        <p class="section-subtitle">Each plan includes a monthly token credit allowance. The bot uses credits as it scans, analyzes, and generates documentation. Need more? Purchase additional credits on demand.</p>
+      </div>
+
+      <!-- How credits work explainer -->
+      <div class="credits-explainer reveal">
+        <div class="credits-explainer__inner">
+          <div class="credits-explainer__item">
+            <div class="credits-explainer__icon">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div>
+              <strong>Continuous scanning</strong>
+              <span>Credits consumed per scan cycle based on repo size &amp; complexity</span>
+            </div>
+          </div>
+          <div class="credits-explainer__item">
+            <div class="credits-explainer__icon">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h4l3-8 4 16 3-8h4"/></svg>
+            </div>
+            <div>
+              <strong>Transparent metering</strong>
+              <span>Real-time dashboard shows credit usage, burn rate &amp; projected costs</span>
+            </div>
+          </div>
+          <div class="credits-explainer__item">
+            <div class="credits-explainer__icon">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4m0 12v4m-7-7H1m22 0h-4m-2.3-5.7 2.8-2.8M4.5 19.5l2.8-2.8m0-9.4L4.5 4.5m15 15-2.8-2.8"/></svg>
+            </div>
+            <div>
+              <strong>Overage billing</strong>
+              <span>Go over your plan? Extra credits billed automatically at a per-unit rate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pricing__grid">
+        <div class="pricing-card reveal">
+          <h3 class="pricing-card__name">Growth</h3>
+          <div class="pricing-card__price"><span class="pricing-card__currency">$</span>490<span class="pricing-card__period">/mo</span></div>
+          <div class="pricing-card__credits">50,000 tokens/mo included</div>
+          <ul class="pricing-card__features">
+            <li>Up to 20 repos</li>
+            <li>Architecture &amp; data-flow diagrams</li>
+            <li>Hourly scan cycles</li>
+            <li>GitHub Wiki &amp; Confluence export</li>
+            <li>Email support</li>
+            <li>Overage: $0.012 / token</li>
+          </ul>
+          <a href="#cta" class="btn btn--outline btn--full">Request Demo</a>
+        </div>
+        <div class="pricing-card pricing-card--featured reveal reveal--delay-1">
+          <span class="pricing-card__badge">Most Popular</span>
+          <h3 class="pricing-card__name">Scale</h3>
+          <div class="pricing-card__price"><span class="pricing-card__currency">$</span>1,490<span class="pricing-card__period">/mo</span></div>
+          <div class="pricing-card__credits">200,000 tokens/mo included</div>
+          <ul class="pricing-card__features">
+            <li>Unlimited repos</li>
+            <li>Real-time continuous monitoring</li>
+            <li>Change impact analysis</li>
+            <li>Multi-destination publishing</li>
+            <li>Priority support &amp; onboarding</li>
+            <li>Overage: $0.009 / token</li>
+          </ul>
+          <a href="#cta" class="btn btn--primary btn--full">Request Demo</a>
+        </div>
+        <div class="pricing-card reveal reveal--delay-2">
+          <h3 class="pricing-card__name">Enterprise</h3>
+          <div class="pricing-card__price pricing-card__price--custom">Custom</div>
+          <div class="pricing-card__credits">Unlimited tokens &middot; volume pricing</div>
+          <ul class="pricing-card__features">
+            <li>Everything in Scale</li>
+            <li>Multi-cloud &amp; hybrid support</li>
+            <li>TOGAF-aligned models</li>
+            <li>SSO, RBAC &amp; audit logs</li>
+            <li>Custom integrations &amp; SLAs</li>
+            <li>Dedicated success manager</li>
+          </ul>
+          <a href="#cta" class="btn btn--outline btn--full">Contact Sales</a>
+        </div>
+      </div>
+
+      <p class="pricing__footnote reveal">All plans require annual or monthly commitment. No free trials — we invest in a white-glove onboarding for every customer. <a href="#cta">Talk to sales</a> to find the right fit for your team.</p>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section class="cta" id="cta">
+    <div class="container">
+      <div class="cta__inner reveal">
+        <h2 class="cta__title">Stop Writing Docs Manually.<br /><span class="gradient-text">Let the Bot Handle It.</span></h2>
+        <p class="cta__subtitle">Book a personalized demo with our team. We'll walk you through the platform, estimate your token usage, and get you onboarded with white-glove support.</p>
+        <form class="cta__form" id="ctaForm">
+          <input type="email" class="cta__input" placeholder="Enter your work email" required />
+          <button type="submit" class="btn btn--primary btn--lg">Request a Demo</button>
+        </form>
+        <p class="cta__note">For teams of 50+ employees &middot; White-glove onboarding included &middot; Custom credit plans available</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#" class="navbar__logo">
+          <span class="navbar__logo-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="url(#logo-grad2)" />
+              <path d="M9 11h14M9 16h10M9 21h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="23" cy="16" r="3" fill="#fff" opacity=".85"/>
+              <defs><linearGradient id="logo-grad2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+            </svg>
+          </span>
+          <span class="navbar__logo-text">EntArchBot</span>
+        </a>
+        <p class="footer__tagline">Autonomous enterprise architecture documentation.</p>
+      </div>
+      <div class="footer__links">
+        <div class="footer__col">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#">Changelog</a>
+        </div>
+        <div class="footer__col">
+          <h4>Resources</h4>
+          <a href="#">Documentation</a>
+          <a href="#">API Reference</a>
+          <a href="#">Blog</a>
+          <a href="#">Community</a>
+        </div>
+        <div class="footer__col">
+          <h4>Company</h4>
+          <a href="#">About</a>
+          <a href="#">Careers</a>
+          <a href="#">Contact</a>
+          <a href="#">Privacy</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <p>&copy; 2026 EntArchBot. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
