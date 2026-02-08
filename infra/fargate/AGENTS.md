@@ -61,7 +61,7 @@ Each subtask markdown file must include:
 
 When spawning subagents via `sessions_spawn`:
 - Set a clear, focused `task` description
-- Use `runTimeoutSeconds: 300` (5 minutes per subtask)
+- Use `runTimeoutSeconds: 600` (10 minutes per subtask)
 - Set `cleanup: "keep"` so transcripts are available for debugging
 - Each subagent should write its output to a specific file path
 

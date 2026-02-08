@@ -1,12 +1,13 @@
 # EntArchBot Worker — OpenClaw-based architecture documentation agent
 # Runs on ECS Fargate (HIPAA-compliant private subnet)
-FROM node:22-slim
+#
+# Uses the pre-built OpenClaw image from Docker Hub (alpine/openclaw)
+# which ships with all OpenClaw dependencies already installed.
+FROM alpine/openclaw:main
 
 # Install git (required for committing docs to user repos)
-RUN apt-get update && apt-get install -y git python3 && rm -rf /var/lib/apt/lists/*
-
-# Install OpenClaw
-RUN npm install -g openclaw@latest
+USER root
+RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
 
 # Create workspace
 WORKDIR /app

@@ -46,7 +46,7 @@ Globals:
         AUDIT_TABLE: !Ref AuditTable
         AUTH0_DOMAIN: !Ref Auth0Domain
         AUTH0_AUDIENCE: !Ref Auth0Audience
-        SECRET_PREFIX: !Sub entarchbot-${Environment}
+        SECRET_PREFIX: !Sub /entarchbot/${Environment}/integrations
         ECS_CLUSTER_ARN: !GetAtt BotCluster.Arn
         STATE_MACHINE_ARN: !Ref BotStateMachine
 
@@ -324,7 +324,7 @@ Resources:
                 - ssm:DeleteParameter
                 - ssm:GetParameter
                 - ssm:GetParameters
-              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/entarchbot-${Environment}/*
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/entarchbot/${Environment}/*
       Events:
         List:
           Type: Api
@@ -475,6 +475,20 @@ Resources:
                   - logs:PutLogEvents
                 Resource: '*'
 
+  EcsTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub entarchbot-${Environment}-ecs-exec
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
   BotTaskDefinition:
     Type: AWS::ECS::TaskDefinition
     Properties:
@@ -483,7 +497,7 @@ Resources:
       Memory: '4096'
       NetworkMode: awsvpc
       RequiresCompatibilities: [FARGATE]
-      ExecutionRoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/ecsTaskExecutionRole
+      ExecutionRoleArn: !GetAtt EcsTaskExecutionRole.Arn
       TaskRoleArn: !GetAtt BotTaskRole.Arn
       ContainerDefinitions:
         - Name: entarchbot-worker
@@ -610,7 +624,7 @@ Resources:
                 Action: iam:PassRole
                 Resource:
                   - !GetAtt BotTaskRole.Arn
-                  - !Sub arn:aws:iam::${AWS::AccountId}:role/ecsTaskExecutionRole
+                  - !GetAtt EcsTaskExecutionRole.Arn
               - Effect: Allow
                 Action:
                   - dynamodb:UpdateItem

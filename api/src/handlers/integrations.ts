@@ -13,7 +13,7 @@ const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const ssm = new SSMClient({});
 
 const TABLE = process.env.TABLE_NAME || 'entarchbot-main';
-const SECRET_PREFIX = process.env.SECRET_PREFIX || 'entarchbot/integrations';
+const SECRET_PREFIX = process.env.SECRET_PREFIX || '/entarchbot/integrations';
 
 function response(statusCode: number, body: unknown): APIGatewayProxyResult {
   return {
@@ -78,7 +78,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
 
         const id = integrationId || `${type}-${Date.now()}`;
-        const secretName = `${SECRET_PREFIX}/${userId}/${id}`;
+        const secretName = `${SECRET_PREFIX}/${userId.replace('|', '/')}/${id}`;
 
         // Store credentials in SSM Parameter Store as SecureString
         if (credentials) {
@@ -126,7 +126,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
       case 'DELETE': {
         if (!integrationId) return response(400, { error: 'Integration ID required' });
 
-        const secretName = `${SECRET_PREFIX}/${userId}/${integrationId}`;
+        const secretName = `${SECRET_PREFIX}/${userId.replace('|', '/')}/${integrationId}`;
 
         // Delete parameter
         try {

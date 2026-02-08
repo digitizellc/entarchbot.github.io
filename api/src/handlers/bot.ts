@@ -64,10 +64,14 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
             input: JSON.stringify({
               userId,
               runId,
-              outputRepo,
-              outputBranch,
-              tokenBudget,
-              autoShutdown,
+              containerEnv: [
+                { Name: 'USER_ID', Value: userId },
+                { Name: 'RUN_ID', Value: runId },
+                { Name: 'OUTPUT_REPO', Value: outputRepo },
+                { Name: 'OUTPUT_BRANCH', Value: outputBranch },
+                { Name: 'TOKEN_BUDGET', Value: String(tokenBudget) },
+                { Name: 'AUTO_SHUTDOWN', Value: String(autoShutdown) },
+              ],
             }),
           }),
         );
