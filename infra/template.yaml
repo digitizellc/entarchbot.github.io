@@ -21,6 +21,14 @@ Parameters:
   PrivateSubnets:
     Type: String
     Description: Private subnets for Fargate (no public IP)
+  RootDomain:
+    Type: String
+    Default: entarchbot.com
+    Description: Root domain name (e.g. entarchbot.com)
+  ApiSubdomain:
+    Type: String
+    Default: api
+    Description: Subdomain prefix for the API (e.g. api → api.dev.entarchbot.com)
 
 Globals:
   Function:
@@ -138,6 +146,65 @@ Resources:
       FunctionName: !Sub entarchbot-${Environment}-auth
       Handler: dist/middleware/auth.handler
       CodeUri: ../api
+
+  # ============================================================
+  # Route 53 — Hosted Zone for {env}.entarchbot.com
+  # ============================================================
+  HostedZone:
+    Type: AWS::Route53::HostedZone
+    Properties:
+      Name: !Sub ${Environment}.${RootDomain}
+      HostedZoneConfig:
+        Comment: !Sub Hosted zone for ${Environment}.${RootDomain}
+
+  # ============================================================
+  # ACM Certificate — api.{env}.entarchbot.com (DNS validated)
+  # ============================================================
+  ApiCertificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
+      SubjectAlternativeNames:
+        - !Sub "*.${Environment}.${RootDomain}"
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
+          HostedZoneId: !Ref HostedZone
+
+  # ============================================================
+  # API Gateway — Custom domain + base path mapping
+  # ============================================================
+  ApiCustomDomain:
+    Type: AWS::ApiGateway::DomainName
+    Properties:
+      DomainName: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
+      RegionalCertificateArn: !Ref ApiCertificate
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+      SecurityPolicy: TLS_1_2
+
+  ApiBasePathMapping:
+    Type: AWS::ApiGateway::BasePathMapping
+    DependsOn:
+      - ApiCustomDomain
+    Properties:
+      DomainName: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
+      RestApiId: !Ref Api
+      Stage: !Ref Environment
+
+  # ============================================================
+  # Route 53 — DNS alias record for the API custom domain
+  # ============================================================
+  ApiDnsRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt ApiCustomDomain.RegionalDomainName
+        HostedZoneId: !GetAtt ApiCustomDomain.RegionalHostedZoneId
 
   # ============================================================
   # Lambda Handlers
@@ -457,8 +524,17 @@ Resources:
 
 Outputs:
   ApiUrl:
-    Description: API Gateway URL
+    Description: API Gateway URL (default)
     Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/${Environment}
+  ApiCustomUrl:
+    Description: API custom domain URL
+    Value: !Sub https://${ApiSubdomain}.${Environment}.${RootDomain}
+  HostedZoneId:
+    Description: Route 53 Hosted Zone ID (add NS records to parent zone)
+    Value: !Ref HostedZone
+  HostedZoneNameServers:
+    Description: NS records to add to the parent domain registrar
+    Value: !Join [', ', !GetAtt HostedZone.NameServers]
   ClusterArn:
     Description: ECS Cluster ARN
     Value: !GetAtt BotCluster.Arn
