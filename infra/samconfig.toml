@@ -1,0 +1,15 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "entarchbot-dev"
+resolve_s3 = true
+s3_prefix = "entarchbot-dev"
+region = "us-east-2"
+confirm_changeset = false
+capabilities = "CAPABILITY_NAMED_IAM"
+disable_rollback = false
+parameter_overrides = "Environment=\"dev\" Auth0Domain=\"auth.dev.entarchbot.com\" Auth0Audience=\"api.dev.entarchbot.com\" VpcId=\"vpc-0322a63c3901fdcb5\" PrivateSubnets=\"[\\\"subnet-0b5d440c110750dd2\\\",\\\"subnet-038d9e92d3107a4c8\\\",\\\"subnet-0cd49d4b6248f25d7\\\"]\""
+image_repositories = []
+
+[dev.global.parameters]
+region = "us-east-2"

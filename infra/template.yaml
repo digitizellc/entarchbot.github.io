@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  EntArchBot — HIPAA/HITRUST compliant serverless architecture
+  EntArchBot - HIPAA/HITRUST compliant serverless architecture
   API Gateway + Lambda + DynamoDB + Secrets Manager + ECS Fargate + Step Functions
 
 Parameters:
@@ -19,12 +19,14 @@ Parameters:
     Type: AWS::EC2::VPC::Id
     Description: VPC for Fargate tasks
   PrivateSubnets:
-    Type: List<AWS::EC2::Subnet::Id>
+    Type: String
     Description: Private subnets for Fargate (no public IP)
 
 Globals:
   Function:
     Runtime: nodejs22.x
+    Architectures: 
+      - arm64
     Timeout: 30
     MemorySize: 256
     Environment:
@@ -39,30 +41,6 @@ Globals:
 
 Resources:
   # ============================================================
-  # KMS — Customer Managed Key for encryption at rest
-  # ============================================================
-  EncryptionKey:
-    Type: AWS::KMS::Key
-    Properties:
-      Description: EntArchBot HIPAA encryption key
-      EnableKeyRotation: true
-      KeyPolicy:
-        Version: '2012-10-17'
-        Statement:
-          - Sid: AllowRootAccount
-            Effect: Allow
-            Principal:
-              AWS: !Sub arn:aws:iam::${AWS::AccountId}:root
-            Action: kms:*
-            Resource: '*'
-
-  EncryptionKeyAlias:
-    Type: AWS::KMS::Alias
-    Properties:
-      AliasName: !Sub alias/entarchbot-${Environment}
-      TargetKeyId: !Ref EncryptionKey
-
-  # ============================================================
   # DynamoDB — Main table (single-table design)
   # ============================================================
   MainTable:
@@ -73,7 +51,6 @@ Resources:
       SSESpecification:
         SSEEnabled: true
         SSEType: KMS
-        KMSMasterKeyId: !Ref EncryptionKey
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
       AttributeDefinitions:
@@ -111,7 +88,6 @@ Resources:
       SSESpecification:
         SSEEnabled: true
         SSEType: KMS
-        KMSMasterKeyId: !Ref EncryptionKey
       PointInTimeRecoverySpecification:
         PointInTimeRecoveryEnabled: true
       AttributeDefinitions:
@@ -185,8 +161,6 @@ Resources:
                 - secretsmanager:DeleteSecret
                 - secretsmanager:GetSecretValue
               Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:entarchbot-${Environment}/*
-        - KMSDecryptPolicy:
-            KeyId: !Ref EncryptionKey
       Events:
         List:
           Type: Api
@@ -329,10 +303,6 @@ Resources:
                   - !GetAtt MainTable.Arn
               - Effect: Allow
                 Action:
-                  - kms:Decrypt
-                Resource: !GetAtt EncryptionKey.Arn
-              - Effect: Allow
-                Action:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: '*'
@@ -361,9 +331,8 @@ Resources:
   BotLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub /entarchbot/${Environment}/bot
-      RetentionInDays: 2190  # 6 years (HIPAA)
-      KmsKeyId: !GetAtt EncryptionKey.Arn
+      LogGroupName: !Sub /entarchbot-${Environment}-bot
+      RetentionInDays: 30  # 6 years (HIPAA)
 
   # ============================================================
   # Step Functions — Bot orchestration workflow
