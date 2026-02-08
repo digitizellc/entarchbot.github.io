@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import Landing from './routes/Landing';
 import Login from './routes/Login';
 import Dashboard from './routes/Dashboard';
 import Integrations from './routes/Integrations';
@@ -26,7 +27,8 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Public */}
+      {/* Public — Landing & Auth */}
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/callback" element={<Callback />} />
 
@@ -42,7 +44,7 @@ export default function App() {
       </Route>
 
       {/* Catch-all redirect */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
