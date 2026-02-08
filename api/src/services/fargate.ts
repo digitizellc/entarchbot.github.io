@@ -18,7 +18,7 @@ export interface LaunchConfig {
   outputBranch: string;
   tokenBudget: number;
   autoShutdown: boolean;
-  secretRefs: string[]; // Secrets Manager ARNs for integration credentials
+  secretRefs: string[]; // SSM Parameter Store paths for integration credentials
 }
 
 export async function launchBotContainer(config: LaunchConfig) {

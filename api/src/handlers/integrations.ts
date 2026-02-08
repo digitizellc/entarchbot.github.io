@@ -1,16 +1,16 @@
 /**
  * Integration CRUD Handler
  * Manages user integrations (GitHub, GitLab, AWS, Azure, GCP, etc.)
- * Credentials stored in AWS Secrets Manager (never in DynamoDB)
+ * Credentials stored in SSM Parameter Store SecureString (never in DynamoDB)
  */
 import type { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand, QueryCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
-import { SecretsManagerClient, CreateSecretCommand, UpdateSecretCommand, DeleteSecretCommand } from '@aws-sdk/client-secrets-manager';
+import { SSMClient, PutParameterCommand, DeleteParameterCommand } from '@aws-sdk/client-ssm';
 import { logAudit } from '../middleware/audit.js';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
-const sm = new SecretsManagerClient({});
+const ssm = new SSMClient({});
 
 const TABLE = process.env.TABLE_NAME || 'entarchbot-main';
 const SECRET_PREFIX = process.env.SECRET_PREFIX || 'entarchbot/integrations';
@@ -80,28 +80,17 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const id = integrationId || `${type}-${Date.now()}`;
         const secretName = `${SECRET_PREFIX}/${userId}/${id}`;
 
-        // Store credentials in Secrets Manager (encrypted with KMS CMK)
+        // Store credentials in SSM Parameter Store as SecureString
         if (credentials) {
-          try {
-            await sm.send(
-              new CreateSecretCommand({
-                Name: secretName,
-                SecretString: JSON.stringify(credentials),
-                Description: `EntArchBot integration credentials for ${name}`,
-              }),
-            );
-          } catch (err: unknown) {
-            if ((err as { name?: string }).name === 'ResourceExistsException') {
-              await sm.send(
-                new UpdateSecretCommand({
-                  SecretId: secretName,
-                  SecretString: JSON.stringify(credentials),
-                }),
-              );
-            } else {
-              throw err;
-            }
-          }
+          await ssm.send(
+            new PutParameterCommand({
+              Name: secretName,
+              Value: JSON.stringify(credentials),
+              Type: 'SecureString',
+              Description: `EntArchBot integration credentials for ${name}`,
+              Overwrite: true,
+            }),
+          );
         }
 
         // Store metadata in DynamoDB (no credentials here)
@@ -139,11 +128,11 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         const secretName = `${SECRET_PREFIX}/${userId}/${integrationId}`;
 
-        // Delete secret
+        // Delete parameter
         try {
-          await sm.send(new DeleteSecretCommand({ SecretId: secretName, ForceDeleteWithoutRecovery: true }));
+          await ssm.send(new DeleteParameterCommand({ Name: secretName }));
         } catch {
-          // Ignore if secret doesn't exist
+          // Ignore if parameter doesn't exist
         }
 
         // Delete metadata

@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
   EntArchBot - HIPAA/HITRUST compliant serverless architecture
-  API Gateway + Lambda + DynamoDB + Secrets Manager + ECS Fargate + Step Functions
+  API Gateway + Lambda + DynamoDB + SSM Parameter Store + ECS Fargate + Step Functions
 
 Parameters:
   Environment:
@@ -320,11 +320,11 @@ Resources:
         - Statement:
             - Effect: Allow
               Action:
-                - secretsmanager:CreateSecret
-                - secretsmanager:UpdateSecret
-                - secretsmanager:DeleteSecret
-                - secretsmanager:GetSecretValue
-              Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:entarchbot-${Environment}/*
+                - ssm:PutParameter
+                - ssm:DeleteParameter
+                - ssm:GetParameter
+                - ssm:GetParameters
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/entarchbot-${Environment}/*
       Events:
         List:
           Type: Api
@@ -459,8 +459,10 @@ Resources:
             Statement:
               - Effect: Allow
                 Action:
-                  - secretsmanager:GetSecretValue
-                Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:entarchbot-${Environment}/*
+                  - ssm:GetParameter
+                  - ssm:GetParameters
+                  - ssm:GetParametersByPath
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/entarchbot-${Environment}/*
               - Effect: Allow
                 Action:
                   - dynamodb:UpdateItem

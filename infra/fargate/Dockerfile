@@ -20,6 +20,6 @@ RUN chmod +x /app/entrypoint.sh
 # Environment variables injected at runtime by Fargate:
 # USER_ID, RUN_ID, OUTPUT_REPO, OUTPUT_BRANCH
 # TOKEN_BUDGET, AUTO_SHUTDOWN, SECRET_REFS
-# ANTHROPIC_API_KEY (from Secrets Manager)
+# ANTHROPIC_API_KEY (from SSM Parameter Store)
 
 ENTRYPOINT ["/app/entrypoint.sh"]
