@@ -16,6 +16,7 @@ const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE = process.env.TABLE_NAME || 'entarchbot-main';
 const STATE_MACHINE_ARN = process.env.STATE_MACHINE_ARN!;
 const CLUSTER_ARN = process.env.ECS_CLUSTER_ARN!;
+const ARTIFACTS_BUCKET = process.env.ARTIFACTS_BUCKET!;
 
 function response(statusCode: number, body: unknown): APIGatewayProxyResult {
   return {
@@ -45,12 +46,14 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         const body = JSON.parse(event.body || '{}');
         const {
+          orgUrl= "https://github.com/digitizellc",
           outputRepo,
           outputBranch = 'main',
           tokenBudget = 10000,
           autoShutdown = true,
         } = body;
 
+        if (!orgUrl) return response(400, { error: 'orgUrl is required (GitHub org URL)' });
         if (!outputRepo) return response(400, { error: 'outputRepo is required' });
 
         const runId = `run-${Date.now()}`;
@@ -67,10 +70,12 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
               containerEnv: [
                 { Name: 'USER_ID', Value: userId },
                 { Name: 'RUN_ID', Value: runId },
+                { Name: 'ORG_URL', Value: orgUrl },
                 { Name: 'OUTPUT_REPO', Value: outputRepo },
                 { Name: 'OUTPUT_BRANCH', Value: outputBranch },
                 { Name: 'TOKEN_BUDGET', Value: String(tokenBudget) },
                 { Name: 'AUTO_SHUTDOWN', Value: String(autoShutdown) },
+                { Name: 'ARTIFACTS_BUCKET', Value: ARTIFACTS_BUCKET },
               ],
             }),
           }),
@@ -85,6 +90,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
               SK: `RUN#${runId}`,
               status: 'queued',
               executionArn: execution.executionArn,
+              orgUrl,
               outputRepo,
               outputBranch,
               tokenBudget,
@@ -101,7 +107,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayPr
           userId,
           action: 'bot.launch',
           resource: runId,
-          details: { outputRepo, tokenBudget },
+          details: { orgUrl, outputRepo, tokenBudget },
         });
 
         return response(200, { runId, status: 'queued', executionArn: execution.executionArn });

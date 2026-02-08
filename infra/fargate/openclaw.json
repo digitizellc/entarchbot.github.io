@@ -4,18 +4,18 @@
       "model": "claude-sonnet-4-20250514",
       "subagents": {
         "model": "claude-sonnet-4-20250514",
-        "maxConcurrent": 8,
-        "archiveAfterMinutes": 30
+        "maxConcurrent": 10,
+        "archiveAfterMinutes": 60
       }
     },
     "list": [
       {
         "id": "entarchbot-main",
         "name": "EntArchBot Main Orchestrator",
-        "description": "Main agent that breaks architecture documentation into subtasks and orchestrates subagents",
+        "description": "Orchestrates architecture documentation: spawns one subagent per repo, collects results, produces master summary",
         "subagents": {
           "allowAgents": ["*"],
-          "maxConcurrent": 8
+          "maxConcurrent": 10
         }
       }
     ]
@@ -23,14 +23,14 @@
   "tools": {
     "subagents": {
       "tools": {
-        "deny": ["gateway", "cron"],
+        "deny": ["gateway", "cron", "sessions_spawn", "sessions_send"],
         "allow": ["read", "exec", "process", "web", "apply_patch"]
       }
     }
   },
   "sessions": {
     "defaults": {
-      "maxTurns": 100
+      "maxTurns": 200
     }
   }
 }

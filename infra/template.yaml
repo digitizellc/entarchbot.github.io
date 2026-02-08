@@ -49,8 +49,66 @@ Globals:
         SECRET_PREFIX: !Sub /entarchbot/${Environment}/integrations
         ECS_CLUSTER_ARN: !GetAtt BotCluster.Arn
         STATE_MACHINE_ARN: !Ref BotStateMachine
+        ARTIFACTS_BUCKET: !Ref ArtifactsBucket
 
 Resources:
+  # ============================================================
+  # S3 — Bot artifacts bucket (session files, generated docs)
+  # ============================================================
+  ArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub entarchbot-${Environment}-artifacts-${AWS::AccountId}
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: TransitionToIA
+            Status: Enabled
+            Transitions:
+              - StorageClass: STANDARD_IA
+                TransitionInDays: 30
+          - Id: ExpireOldVersions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 90
+
+  ArtifactsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ArtifactsBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyUnencryptedUploads
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub ${ArtifactsBucket.Arn}/*
+            Condition:
+              StringNotEquals:
+                s3:x-amz-server-side-encryption: aws:kms
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt ArtifactsBucket.Arn
+              - !Sub ${ArtifactsBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
   # ============================================================
   # DynamoDB — Main table (single-table design)
   # ============================================================
@@ -474,6 +532,14 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: '*'
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt ArtifactsBucket.Arn
+                  - !Sub ${ArtifactsBucket.Arn}/*
 
   EcsTaskExecutionRole:
     Type: AWS::IAM::Role
@@ -539,7 +605,7 @@ Resources:
                   "AwsvpcConfiguration": {
                     "Subnets": ${PrivateSubnets},
                     "SecurityGroups": ["${BotSecurityGroup.GroupId}"],
-                    "AssignPublicIp": "DISABLED"
+                    "AssignPublicIp": "ENABLED"
                   }
                 },
                 "Overrides": {
@@ -656,3 +722,9 @@ Outputs:
   TableName:
     Description: DynamoDB Main Table
     Value: !Ref MainTable
+  ArtifactsBucketName:
+    Description: S3 bucket for bot run artifacts (sessions, docs)
+    Value: !Ref ArtifactsBucket
+  ArtifactsBucketArn:
+    Description: S3 bucket ARN
+    Value: !GetAtt ArtifactsBucket.Arn

@@ -62,6 +62,7 @@ export default function Bot() {
   const [stopping, setStopping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const configPrefilledRef = useRef(false);
 
   const isRunning = ['queued', 'running'].includes(status);
   const StatusIcon = statusConfig[status]?.icon ?? Play;
@@ -95,8 +96,9 @@ export default function Bot() {
       setCurrentRun(data.run);
       if (data.run) {
         setLogs(buildLogsFromRun(data.run));
-        // Pre-fill config from latest run
-        if (!outputRepo) {
+        // Pre-fill config from latest run (only once)
+        if (!configPrefilledRef.current) {
+          configPrefilledRef.current = true;
           setOutputRepo(data.run.outputRepo);
           setOutputBranch(data.run.outputBranch);
           setTokenBudget(String(data.run.tokenBudget));
@@ -106,7 +108,7 @@ export default function Bot() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load bot status');
     }
-  }, [call, buildLogsFromRun, outputRepo]);
+  }, [call, buildLogsFromRun]);
 
   // Fetch run history
   const fetchHistory = useCallback(async () => {
