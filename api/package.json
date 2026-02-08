@@ -1,0 +1,24 @@
+{
+  "name": "entarchbot-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3",
+    "@aws-sdk/lib-dynamodb": "^3",
+    "@aws-sdk/client-secrets-manager": "^3",
+    "@aws-sdk/client-ecs": "^3",
+    "@aws-sdk/client-sfn": "^3",
+    "jwks-rsa": "^3",
+    "jsonwebtoken": "^9"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8",
+    "@types/jsonwebtoken": "^9",
+    "typescript": "^5"
+  }
+}

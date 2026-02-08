@@ -1,0 +1,498 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  EntArchBot — HIPAA/HITRUST compliant serverless architecture
+  API Gateway + Lambda + DynamoDB + Secrets Manager + ECS Fargate + Step Functions
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+  Auth0Domain:
+    Type: String
+    Description: Auth0 tenant domain (e.g. your-tenant.auth0.com)
+  Auth0Audience:
+    Type: String
+    Description: Auth0 API audience identifier
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC for Fargate tasks
+  PrivateSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private subnets for Fargate (no public IP)
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref MainTable
+        AUDIT_TABLE: !Ref AuditTable
+        AUTH0_DOMAIN: !Ref Auth0Domain
+        AUTH0_AUDIENCE: !Ref Auth0Audience
+        SECRET_PREFIX: !Sub entarchbot-${Environment}
+        ECS_CLUSTER_ARN: !GetAtt BotCluster.Arn
+        STATE_MACHINE_ARN: !Ref BotStateMachine
+
+Resources:
+  # ============================================================
+  # KMS — Customer Managed Key for encryption at rest
+  # ============================================================
+  EncryptionKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: EntArchBot HIPAA encryption key
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowRootAccount
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:aws:iam::${AWS::AccountId}:root
+            Action: kms:*
+            Resource: '*'
+
+  EncryptionKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub alias/entarchbot-${Environment}
+      TargetKeyId: !Ref EncryptionKey
+
+  # ============================================================
+  # DynamoDB — Main table (single-table design)
+  # ============================================================
+  MainTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub entarchbot-${Environment}-main
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref EncryptionKey
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ============================================================
+  # DynamoDB — Audit table (HIPAA 6-year retention)
+  # ============================================================
+  AuditTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub entarchbot-${Environment}-audit
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref EncryptionKey
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ============================================================
+  # API Gateway + Lambda Authorizer
+  # ============================================================
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub entarchbot-${Environment}-api
+      StageName: !Ref Environment
+      Cors:
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+      Auth:
+        DefaultAuthorizer: Auth0Authorizer
+        Authorizers:
+          Auth0Authorizer:
+            FunctionArn: !GetAtt AuthFunction.Arn
+
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub entarchbot-${Environment}-auth
+      Handler: dist/middleware/auth.handler
+      CodeUri: ../api
+
+  # ============================================================
+  # Lambda Handlers
+  # ============================================================
+  IntegrationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub entarchbot-${Environment}-integrations
+      Handler: dist/handlers/integrations.handler
+      CodeUri: ../api
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MainTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AuditTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:CreateSecret
+                - secretsmanager:UpdateSecret
+                - secretsmanager:DeleteSecret
+                - secretsmanager:GetSecretValue
+              Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:entarchbot-${Environment}/*
+        - KMSDecryptPolicy:
+            KeyId: !Ref EncryptionKey
+      Events:
+        List:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /integrations
+            Method: GET
+        Get:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /integrations/{id}
+            Method: GET
+        Create:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /integrations
+            Method: POST
+        Update:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /integrations/{id}
+            Method: PUT
+        Delete:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /integrations/{id}
+            Method: DELETE
+
+  BotFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub entarchbot-${Environment}-bot
+      Handler: dist/handlers/bot.handler
+      CodeUri: ../api
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MainTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AuditTable
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt BotStateMachine.Name
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ecs:DescribeTasks
+                - ecs:StopTask
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  ecs:cluster: !GetAtt BotCluster.Arn
+      Events:
+        Launch:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /bot/{action}
+            Method: POST
+        Status:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /bot/{action}
+            Method: GET
+
+  UsageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub entarchbot-${Environment}-usage
+      Handler: dist/handlers/usage.handler
+      CodeUri: ../api
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref MainTable
+      Events:
+        Get:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /usage/{action}
+            Method: GET
+
+  # ============================================================
+  # ECS Fargate — Bot cluster
+  # ============================================================
+  BotCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub entarchbot-${Environment}-bot
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  BotSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: EntArchBot Fargate task security group
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+          Description: HTTPS outbound (GitHub, cloud APIs)
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+          Description: SSH outbound (Git operations)
+
+  BotTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub entarchbot-${Environment}-bot-task
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: BotTaskPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:entarchbot-${Environment}/*
+              - Effect: Allow
+                Action:
+                  - dynamodb:UpdateItem
+                  - dynamodb:PutItem
+                Resource:
+                  - !GetAtt MainTable.Arn
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                Resource: !GetAtt EncryptionKey.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: '*'
+
+  BotTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub entarchbot-${Environment}-worker
+      Cpu: '2048'
+      Memory: '4096'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/ecsTaskExecutionRole
+      TaskRoleArn: !GetAtt BotTaskRole.Arn
+      ContainerDefinitions:
+        - Name: entarchbot-worker
+          Image: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/entarchbot-worker:latest
+          Essential: true
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref BotLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: bot
+
+  BotLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /entarchbot/${Environment}/bot
+      RetentionInDays: 2190  # 6 years (HIPAA)
+      KmsKeyId: !GetAtt EncryptionKey.Arn
+
+  # ============================================================
+  # Step Functions — Bot orchestration workflow
+  # ============================================================
+  BotStateMachine:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: !Sub entarchbot-${Environment}-bot-workflow
+      DefinitionString: !Sub |
+        {
+          "Comment": "EntArchBot - Launch and monitor OpenClaw bot container",
+          "StartAt": "LaunchFargateTask",
+          "States": {
+            "LaunchFargateTask": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::ecs:runTask.sync",
+              "Parameters": {
+                "LaunchType": "FARGATE",
+                "Cluster": "${BotCluster.Arn}",
+                "TaskDefinition": "${BotTaskDefinition}",
+                "NetworkConfiguration": {
+                  "AwsvpcConfiguration": {
+                    "Subnets": ${PrivateSubnets},
+                    "SecurityGroups": ["${BotSecurityGroup.GroupId}"],
+                    "AssignPublicIp": "DISABLED"
+                  }
+                },
+                "Overrides": {
+                  "ContainerOverrides": [
+                    {
+                      "Name": "entarchbot-worker",
+                      "Environment.$": "$.containerEnv"
+                    }
+                  ]
+                }
+              },
+              "Next": "RecordCompletion",
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "Next": "RecordFailure"
+                }
+              ]
+            },
+            "RecordCompletion": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::dynamodb:updateItem",
+              "Parameters": {
+                "TableName": "${MainTable}",
+                "Key": {
+                  "PK": {"S.$": "States.Format('USER#{}', $.userId)"},
+                  "SK": {"S.$": "States.Format('RUN#{}', $.runId)"}
+                },
+                "UpdateExpression": "SET #s = :s, updatedAt = :now",
+                "ExpressionAttributeNames": {"#s": "status"},
+                "ExpressionAttributeValues": {
+                  ":s": {"S": "complete"},
+                  ":now": {"S.$": "$$.State.EnteredTime"}
+                }
+              },
+              "End": true
+            },
+            "RecordFailure": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::dynamodb:updateItem",
+              "Parameters": {
+                "TableName": "${MainTable}",
+                "Key": {
+                  "PK": {"S.$": "States.Format('USER#{}', $.userId)"},
+                  "SK": {"S.$": "States.Format('RUN#{}', $.runId)"}
+                },
+                "UpdateExpression": "SET #s = :s, updatedAt = :now",
+                "ExpressionAttributeNames": {"#s": "status"},
+                "ExpressionAttributeValues": {
+                  ":s": {"S": "failed"},
+                  ":now": {"S.$": "$$.State.EnteredTime"}
+                }
+              },
+              "End": true
+            }
+          }
+        }
+      RoleArn: !GetAtt StepFunctionsRole.Arn
+
+  StepFunctionsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: states.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: StepFunctionsPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ecs:RunTask
+                  - ecs:StopTask
+                  - ecs:DescribeTasks
+                Resource: '*'
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource:
+                  - !GetAtt BotTaskRole.Arn
+                  - !Sub arn:aws:iam::${AWS::AccountId}:role/ecsTaskExecutionRole
+              - Effect: Allow
+                Action:
+                  - dynamodb:UpdateItem
+                Resource:
+                  - !GetAtt MainTable.Arn
+              - Effect: Allow
+                Action:
+                  - events:PutTargets
+                  - events:PutRule
+                  - events:DescribeRule
+                Resource: '*'
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway URL
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/${Environment}
+  ClusterArn:
+    Description: ECS Cluster ARN
+    Value: !GetAtt BotCluster.Arn
+  TableName:
+    Description: DynamoDB Main Table
+    Value: !Ref MainTable
