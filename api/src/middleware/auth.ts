@@ -64,22 +64,40 @@ function generatePolicy(
   };
 }
 
+/**
+ * Convert a specific method ARN into a wildcard that covers all methods & resources.
+ * Input:  arn:aws:execute-api:us-east-2:123456:abc123/dev/GET/integrations
+ * Output: arn:aws:execute-api:us-east-2:123456:abc123/dev/*
+ *
+ * This is critical because API Gateway caches authorizer results by token.
+ * Without wildcarding, a cached Allow for GET would Deny a subsequent POST.
+ */
+function wildcardArn(methodArn: string): string {
+  const parts = methodArn.split(':');
+  const apiGatewayArnParts = parts[5].split('/');
+  // parts[5] = "{api-id}/{stage}/{method}/{resource...}"
+  // Keep api-id and stage, replace everything else with *
+  return parts.slice(0, 5).join(':') + ':' + apiGatewayArnParts[0] + '/' + apiGatewayArnParts[1] + '/*';
+}
+
 export async function handler(event: APIGatewayTokenAuthorizerEvent): Promise<APIGatewayAuthorizerResult> {
+  const resource = wildcardArn(event.methodArn);
+
   try {
     const token = event.authorizationToken?.replace('Bearer ', '');
     if (!token) {
-      return generatePolicy('anonymous', 'Deny', event.methodArn);
+      return generatePolicy('anonymous', 'Deny', resource);
     }
 
     const decoded = await verifyToken(token);
     const userId = decoded.sub || 'unknown';
 
-    return generatePolicy(userId, 'Allow', event.methodArn, {
+    return generatePolicy(userId, 'Allow', resource, {
       userId,
       email: (decoded as Record<string, string>).email || '',
     });
   } catch (err) {
     console.error('Auth error:', err);
-    return generatePolicy('anonymous', 'Deny', event.methodArn);
+    return generatePolicy('anonymous', 'Deny', resource);
   }
 }
