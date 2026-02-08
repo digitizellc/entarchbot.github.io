@@ -24,14 +24,74 @@ interface Integration {
 }
 
 const integrations: Integration[] = [
-  { id: 'github', name: 'GitHub', type: 'source', icon: Github, description: 'Connect repositories via OAuth or Personal Access Token', status: 'connected', lastSync: '5 min ago' },
-  { id: 'gitlab', name: 'GitLab', type: 'source', icon: Gitlab, description: 'Connect self-hosted or cloud GitLab instances', status: 'disconnected' },
-  { id: 'aws', name: 'Amazon Web Services', type: 'cloud', icon: Cloud, description: 'Provide IAM Role ARN for infrastructure scanning', status: 'connected', lastSync: '1 hour ago' },
-  { id: 'azure', name: 'Microsoft Azure', type: 'cloud', icon: Cloud, description: 'Connect via Service Principal credentials', status: 'disconnected' },
-  { id: 'gcp', name: 'Google Cloud', type: 'cloud', icon: Cloud, description: 'Upload Service Account key for GCP scanning', status: 'disconnected' },
-  { id: 'terraform', name: 'Terraform', type: 'iac', icon: Server, description: 'Point to state backend (S3, GCS, Azure Blob)', status: 'connected', lastSync: '3 hours ago' },
-  { id: 'confluence', name: 'Confluence', type: 'destination', icon: FileText, description: 'Publish generated docs to Confluence spaces', status: 'disconnected' },
-  { id: 'github-wiki', name: 'GitHub Wiki', type: 'destination', icon: Github, description: 'Commit documentation to GitHub Wiki repos', status: 'connected', lastSync: '5 min ago' },
+  {
+    id: 'github',
+    name: 'GitHub',
+    type: 'source',
+    icon: Github,
+    description: 'Connect repositories via OAuth or Personal Access Token',
+    status: 'connected',
+    lastSync: '5 min ago',
+  },
+  {
+    id: 'gitlab',
+    name: 'GitLab',
+    type: 'source',
+    icon: Gitlab,
+    description: 'Connect self-hosted or cloud GitLab instances',
+    status: 'disconnected',
+  },
+  {
+    id: 'aws',
+    name: 'Amazon Web Services',
+    type: 'cloud',
+    icon: Cloud,
+    description: 'Provide IAM Role ARN for infrastructure scanning',
+    status: 'connected',
+    lastSync: '1 hour ago',
+  },
+  {
+    id: 'azure',
+    name: 'Microsoft Azure',
+    type: 'cloud',
+    icon: Cloud,
+    description: 'Connect via Service Principal credentials',
+    status: 'disconnected',
+  },
+  {
+    id: 'gcp',
+    name: 'Google Cloud',
+    type: 'cloud',
+    icon: Cloud,
+    description: 'Upload Service Account key for GCP scanning',
+    status: 'disconnected',
+  },
+  {
+    id: 'terraform',
+    name: 'Terraform',
+    type: 'iac',
+    icon: Server,
+    description: 'Point to state backend (S3, GCS, Azure Blob)',
+    status: 'connected',
+    lastSync: '3 hours ago',
+  },
+  {
+    id: 'confluence',
+    name: 'Confluence',
+    type: 'destination',
+    icon: FileText,
+    description: 'Publish generated docs to Confluence spaces',
+    status: 'disconnected',
+  },
+  {
+    id: 'github-wiki',
+    name: 'GitHub Wiki',
+    type: 'destination',
+    icon: Github,
+    description: 'Commit documentation to GitHub Wiki repos',
+    status: 'connected',
+    lastSync: '5 min ago',
+  },
 ];
 
 const typeLabels: Record<string, string> = {
@@ -54,6 +114,7 @@ export default function Integrations() {
 
   return (
     <div className="space-y-8">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Integrations</h2>
@@ -62,13 +123,14 @@ export default function Integrations() {
           </p>
         </div>
         <div className="flex items-center gap-2 text-sm text-text-dim">
-          <CheckCircle2 size={16} className="text-success" aria-hidden />
+          <CheckCircle2 size={16} className="text-success" />
           <span>
             {integrations.filter((i) => i.status === 'connected').length} of {integrations.length} connected
           </span>
         </div>
       </div>
 
+      {/* Integration groups */}
       {Object.entries(groupedIntegrations).map(([type, items]) => (
         <div key={type}>
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-text-muted">
@@ -80,8 +142,9 @@ export default function Integrations() {
               return (
                 <div
                   key={integration.id}
-                  className="group relative rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:border-border-light hover:bg-card-hover"
+                  className="group relative rounded-xl border border-border bg-bg-card p-5 transition-all hover:border-border-light hover:bg-bg-card-hover"
                 >
+                  {/* Status indicator */}
                   <div className="absolute right-4 top-4">
                     {integration.status === 'connected' ? (
                       <span className="flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success">
@@ -90,15 +153,16 @@ export default function Integrations() {
                       </span>
                     ) : integration.status === 'error' ? (
                       <span className="flex items-center gap-1.5 rounded-full bg-danger/10 px-2.5 py-0.5 text-[11px] font-semibold text-danger">
-                        <AlertCircle size={12} aria-hidden />
+                        <AlertCircle size={12} />
                         Error
                       </span>
                     ) : null}
                   </div>
 
+                  {/* Icon + name */}
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cta/10 text-cta">
-                      <Icon size={20} aria-hidden />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-light">
+                      <Icon size={20} />
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold">{integration.name}</h4>
@@ -108,27 +172,28 @@ export default function Integrations() {
                     </div>
                   </div>
 
-                  <p className="mt-3 text-xs leading-relaxed text-text-dim">{integration.description}</p>
+                  {/* Description */}
+                  <p className="mt-3 text-xs text-text-dim leading-relaxed">{integration.description}</p>
 
+                  {/* Actions */}
                   <div className="mt-4 flex items-center gap-2">
                     {integration.status === 'connected' ? (
                       <>
-                        <button type="button" className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-muted transition-colors duration-200 hover:border-border-light hover:text-text">
-                          <Key size={12} aria-hidden />
+                        <button className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-muted transition-colors hover:border-border-light hover:text-text">
+                          <Key size={12} />
                           Update Credentials
                         </button>
-                        <button type="button" className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-text-dim transition-colors duration-200 hover:bg-danger/10 hover:text-danger">
-                          <Trash2 size={12} aria-hidden />
+                        <button className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-text-dim transition-colors hover:bg-danger/10 hover:text-danger">
+                          <Trash2 size={12} />
                           Disconnect
                         </button>
                       </>
                     ) : (
                       <button
-                        type="button"
                         onClick={() => setShowSetupModal(integration.id)}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-cta px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-cta/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-cta/30"
+                        className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/30"
                       >
-                        <Plus size={14} aria-hidden />
+                        <Plus size={14} />
                         Connect
                       </button>
                     )}
@@ -140,9 +205,10 @@ export default function Integrations() {
         </div>
       ))}
 
+      {/* Setup Modal Placeholder */}
       {showSetupModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-bg-card p-6 shadow-2xl">
             <h3 className="text-lg font-bold">
               Connect {integrations.find((i) => i.id === showSetupModal)?.name}
             </h3>
@@ -152,39 +218,36 @@ export default function Integrations() {
 
             <div className="mt-6 space-y-4">
               <div>
-                <label htmlFor="integration-token" className="mb-1.5 block text-xs font-medium text-text-muted">API Key / Token</label>
+                <label className="mb-1.5 block text-xs font-medium text-text-muted">API Key / Token</label>
                 <input
-                  id="integration-token"
                   type="password"
                   placeholder="Paste your token here..."
-                  className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-text outline-none transition-colors duration-200 focus:border-cta focus:ring-2 focus:ring-cta/20"
+                  className="w-full rounded-lg border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <div>
-                <label htmlFor="integration-endpoint" className="mb-1.5 block text-xs font-medium text-text-muted">Endpoint URL (optional)</label>
+                <label className="mb-1.5 block text-xs font-medium text-text-muted">Endpoint URL (optional)</label>
                 <input
-                  id="integration-endpoint"
                   type="url"
                   placeholder="https://gitlab.company.com"
-                  className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-text outline-none transition-colors duration-200 focus:border-cta focus:ring-2 focus:ring-cta/20"
+                  className="w-full rounded-lg border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
 
             <div className="mt-6 flex items-center justify-between">
-              <button type="button" className="flex cursor-pointer items-center gap-1 text-xs text-text-dim hover:text-text-muted">
-                <ExternalLink size={12} aria-hidden />
+              <button className="flex items-center gap-1 text-xs text-text-dim hover:text-text-muted">
+                <ExternalLink size={12} />
                 Setup guide
               </button>
               <div className="flex gap-3">
                 <button
-                  type="button"
                   onClick={() => setShowSetupModal(null)}
-                  className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-muted transition-colors duration-200 hover:bg-card-hover hover:text-text"
+                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-bg-card-hover hover:text-text"
                 >
                   Cancel
                 </button>
-                <button type="button" className="cursor-pointer rounded-lg bg-cta px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-cta/20 transition-all duration-200 hover:shadow-md hover:shadow-cta/30">
+                <button className="rounded-lg bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:shadow-md hover:shadow-primary/30">
                   Test & Save
                 </button>
               </div>

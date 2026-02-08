@@ -15,9 +15,9 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-screen items-center justify-center bg-bg">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-border border-t-cta" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-border border-t-primary" />
           <span className="text-sm text-text-muted">Loading...</span>
         </div>
       </div>
@@ -26,9 +26,11 @@ export default function App() {
 
   return (
     <Routes>
+      {/* Public */}
       <Route path="/login" element={<Login />} />
       <Route path="/callback" element={<Callback />} />
 
+      {/* Protected dashboard routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -39,6 +41,7 @@ export default function App() {
         </Route>
       </Route>
 
+      {/* Catch-all redirect */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

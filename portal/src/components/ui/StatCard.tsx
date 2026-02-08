@@ -10,7 +10,7 @@ interface StatCardProps {
 
 export default function StatCard({ label, value, subtitle, icon, trend }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5 transition-colors duration-200 hover:border-border-light cursor-pointer">
+    <div className="rounded-xl border border-border bg-bg-card p-5 transition-colors hover:border-border-light">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-text-muted">{label}</p>
@@ -22,7 +22,7 @@ export default function StatCard({ label, value, subtitle, icon, trend }: StatCa
             </p>
           )}
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cta/10 text-cta">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary-light">
           {icon}
         </div>
       </div>

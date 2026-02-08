@@ -6,9 +6,9 @@ export default function Callback() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-screen items-center justify-center bg-bg">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-border border-t-cta" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-border border-t-primary" />
           <span className="text-sm text-text-muted">Authenticating...</span>
         </div>
       </div>
@@ -17,12 +17,12 @@ export default function Callback() {
 
   if (error) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background">
+      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-bg">
         <div className="rounded-xl border border-danger/30 bg-danger/5 px-6 py-4 text-center">
           <p className="text-sm font-medium text-danger">Authentication Error</p>
           <p className="mt-1 text-xs text-text-muted">{error.message}</p>
         </div>
-        <a href="/login" className="cursor-pointer text-sm text-cta underline underline-offset-2 hover:opacity-90">
+        <a href="/login" className="text-sm text-primary-light underline underline-offset-2 hover:text-accent-light">
           Back to login
         </a>
       </div>

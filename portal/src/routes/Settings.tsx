@@ -15,34 +15,34 @@ export default function Settings() {
 
   return (
     <div className="max-w-3xl space-y-8">
+      {/* Header */}
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Settings</h2>
         <p className="mt-1 text-sm text-text-muted">Manage your organization, team, and preferences.</p>
       </div>
 
-      <section className="rounded-xl border border-border bg-card p-6">
+      {/* Organization */}
+      <section className="rounded-xl border border-border bg-bg-card p-6">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Building2 size={18} className="text-cta" aria-hidden />
+          <Building2 size={18} className="text-primary-light" />
           Organization
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="org-name" className="mb-1.5 block text-xs font-medium text-text-muted">Organization Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-text-muted">Organization Name</label>
             <input
-              id="org-name"
               type="text"
               value={orgName}
               onChange={(e) => setOrgName(e.target.value)}
-              className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-text outline-none transition-colors duration-200 focus:border-cta focus:ring-2 focus:ring-cta/20"
+              className="w-full rounded-lg border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <div>
-            <label htmlFor="team-size" className="mb-1.5 block text-xs font-medium text-text-muted">Team Size</label>
+            <label className="mb-1.5 block text-xs font-medium text-text-muted">Team Size</label>
             <select
-              id="team-size"
               value={teamSize}
               onChange={(e) => setTeamSize(e.target.value)}
-              className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-text outline-none transition-colors duration-200 focus:border-cta focus:ring-2 focus:ring-cta/20"
+              className="w-full rounded-lg border border-border bg-bg-subtle px-3 py-2 text-sm text-text outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
               <option value="50-200">50 — 200 employees</option>
               <option value="200-500">200 — 500 employees</option>
@@ -53,16 +53,17 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-6">
+      {/* Profile */}
+      <section className="rounded-xl border border-border bg-bg-card p-6">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Users size={18} className="text-cta" aria-hidden />
+          <Users size={18} className="text-primary-light" />
           Your Profile
         </div>
         <div className="mt-4 flex items-center gap-4">
           {user?.picture ? (
             <img src={user.picture} alt="" className="h-14 w-14 rounded-full" />
           ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-cta/20 text-lg font-bold text-cta">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/20 text-lg font-bold text-primary-light">
               {user?.name?.charAt(0) || 'U'}
             </div>
           )}
@@ -74,9 +75,10 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-6">
+      {/* Notifications */}
+      <section className="rounded-xl border border-border bg-bg-card p-6">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Bell size={18} className="text-cta" aria-hidden />
+          <Bell size={18} className="text-primary-light" />
           Notifications
         </div>
         <div className="mt-4 space-y-3">
@@ -92,19 +94,18 @@ export default function Settings() {
                 <p className="text-xs text-text-dim">{item.desc}</p>
               </div>
               <button
-                type="button"
                 onClick={() =>
                   setNotifications((prev) => ({
                     ...prev,
                     [item.key]: !prev[item.key as keyof typeof prev],
                   }))
                 }
-                className={`relative h-6 w-11 cursor-pointer rounded-full transition-colors duration-200 ${
-                  notifications[item.key as keyof typeof notifications] ? 'bg-cta' : 'bg-border-light'
+                className={`relative h-6 w-11 rounded-full transition-colors ${
+                  notifications[item.key as keyof typeof notifications] ? 'bg-primary' : 'bg-border-light'
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-200 ${
+                  className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
                     notifications[item.key as keyof typeof notifications] ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -114,30 +115,29 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-6">
+      {/* API Keys */}
+      <section className="rounded-xl border border-border bg-bg-card p-6">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Key size={18} className="text-cta" aria-hidden />
+          <Key size={18} className="text-primary-light" />
           API Keys
         </div>
         <p className="mt-2 text-xs text-text-dim">Generate API keys for programmatic access to EntArchBot.</p>
-        <button
-          type="button"
-          className="mt-4 flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-muted transition-colors duration-200 hover:border-border-light hover:text-text"
-        >
-          <Key size={14} aria-hidden />
+        <button className="mt-4 flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-muted transition-colors hover:border-border-light hover:text-text">
+          <Key size={14} />
           Generate New Key
         </button>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-6">
+      {/* HIPAA Audit Log */}
+      <section className="rounded-xl border border-border bg-bg-card p-6">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Shield size={18} className="text-cta" aria-hidden />
+          <Shield size={18} className="text-primary-light" />
           Audit Log
         </div>
         <p className="mt-2 text-xs text-text-dim">
           HIPAA-compliant activity log. All user actions are recorded and retained for 6 years.
         </p>
-        <div className="mt-4 divide-y divide-border rounded-lg border border-border">
+        <div className="mt-4 rounded-lg border border-border divide-y divide-border">
           {[
             { action: 'Bot launched', user: user?.email, time: '2 hours ago' },
             { action: 'Integration connected: GitHub', user: user?.email, time: '1 day ago' },
@@ -155,12 +155,10 @@ export default function Settings() {
         </div>
       </section>
 
+      {/* Save */}
       <div className="flex justify-end">
-        <button
-          type="button"
-          className="flex cursor-pointer items-center gap-2 rounded-lg bg-cta px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-cta/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-cta/30"
-        >
-          <Save size={16} aria-hidden />
+        <button className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-primary to-accent px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/30">
+          <Save size={16} />
           Save Changes
         </button>
       </div>

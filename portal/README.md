@@ -1,32 +1,73 @@
-# EntArchBot Portal (Design System)
+# React + TypeScript + Vite
 
-Replacement for the original `portal/` app, built with the **EntArch Portal** design system (Vibrant & Block-based).
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Design System
+Currently, two official plugins are available:
 
-- **Source:** `design-system/entarch-portal/MASTER.md` (and page overrides in `design-system/entarch-portal/pages/`)
-- **Palette:** Dark background (`#0F172A`), CTA green (`#22C55E`), Space Grotesk + DM Sans
-- **Style:** Block layout, 200–300ms transitions, high contrast, no emoji icons (Lucide only)
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-## Setup
+## React Compiler
 
-```bash
-cp .env.example .env
-# Edit .env with Auth0 and API values
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-npm install
-npm run dev
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
 
-Runs at http://localhost:3000.
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-## Scripts
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
-- `npm run dev` — Vite dev server
-- `npm run build` — TypeScript + Vite build
-- `npm run preview` — Preview production build
-- `npm run lint` — ESLint
-
-## Structure
-
-Same feature set as `portal/`: Dashboard, Integrations, Bot, Usage, Settings, Login (Auth0). All UI uses design-system tokens (`bg-background`, `bg-cta`, `text-text-muted`, etc.) and follows the pre-delivery checklist (cursor-pointer, focus states, reduced-motion).
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```

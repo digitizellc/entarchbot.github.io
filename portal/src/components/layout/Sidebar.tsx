@@ -27,13 +27,14 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`flex h-screen flex-col border-r border-border bg-card transition-all duration-300 ${
+      className={`flex h-screen flex-col border-r border-border bg-bg-subtle transition-all duration-300 ${
         collapsed ? 'w-[68px]' : 'w-[260px]'
       }`}
     >
+      {/* Logo */}
       <div className="flex h-16 items-center gap-3 border-b border-border px-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cta">
-          <svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden>
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
+          <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
             <path d="M9 11h14M9 16h10M9 21h14" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
             <circle cx="23" cy="16" r="3" fill="#fff" opacity=".85" />
           </svg>
@@ -41,6 +42,7 @@ export default function Sidebar() {
         {!collapsed && <span className="text-lg font-bold tracking-tight">{APP_NAME}</span>}
       </div>
 
+      {/* Navigation */}
       <nav className="flex-1 space-y-1 px-3 py-4">
         {NAV_ITEMS.map((item) => {
           const Icon = iconMap[item.icon];
@@ -49,27 +51,28 @@ export default function Sidebar() {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-cta/10 text-cta'
-                    : 'text-text-muted hover:bg-card-hover hover:text-text'
+                    ? 'bg-primary/10 text-primary-light'
+                    : 'text-text-muted hover:bg-bg-card-hover hover:text-text'
                 }`
               }
             >
-              <Icon size={20} className="shrink-0" aria-hidden />
+              <Icon size={20} className="shrink-0" />
               {!collapsed && <span>{item.label}</span>}
             </NavLink>
           );
         })}
       </nav>
 
+      {/* User section */}
       <div className="border-t border-border p-3">
         {!collapsed && user && (
           <div className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2">
             {user.picture ? (
               <img src={user.picture} alt="" className="h-8 w-8 rounded-full" />
             ) : (
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cta/20 text-xs font-bold text-cta">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary-light">
                 {user.name?.charAt(0) || 'U'}
               </div>
             )}
@@ -81,20 +84,18 @@ export default function Sidebar() {
         )}
         <div className="flex items-center gap-2">
           <button
-            type="button"
             onClick={() => logout({ logoutParams: { returnTo: window.location.origin + '/login' } })}
-            className="flex flex-1 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-dim transition-colors duration-200 hover:bg-danger/10 hover:text-danger"
+            className="flex flex-1 items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-dim transition-colors hover:bg-danger/10 hover:text-danger"
           >
-            <LogOut size={18} aria-hidden />
+            <LogOut size={18} />
             {!collapsed && <span>Sign Out</span>}
           </button>
           <button
-            type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className="cursor-pointer rounded-lg p-2 text-text-dim transition-colors duration-200 hover:bg-card-hover hover:text-text"
+            className="rounded-lg p-2 text-text-dim transition-colors hover:bg-bg-card-hover hover:text-text"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {collapsed ? <ChevronsRight size={18} aria-hidden /> : <ChevronsLeft size={18} aria-hidden />}
+            {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
           </button>
         </div>
       </div>

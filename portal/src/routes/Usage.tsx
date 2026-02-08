@@ -1,6 +1,7 @@
 import { BarChart3, TrendingUp, AlertTriangle, CreditCard, ArrowUpRight } from 'lucide-react';
 import StatCard from '../components/ui/StatCard';
 
+// Mock usage data
 const dailyUsage = [
   { day: 'Mon', tokens: 4200 },
   { day: 'Tue', tokens: 6800 },
@@ -14,9 +15,9 @@ const dailyUsage = [
 const maxUsage = Math.max(...dailyUsage.map((d) => d.tokens));
 
 const recentCharges = [
-  { date: 'Feb 1, 2026', description: 'Scale Plan — Monthly', amount: '$1,490.00', type: 'subscription' as const },
-  { date: 'Jan 28, 2026', description: 'Overage — 12,340 tokens', amount: '$111.06', type: 'overage' as const },
-  { date: 'Jan 1, 2026', description: 'Scale Plan — Monthly', amount: '$1,490.00', type: 'subscription' as const },
+  { date: 'Feb 1, 2026', description: 'Scale Plan — Monthly', amount: '$1,490.00', type: 'subscription' },
+  { date: 'Jan 28, 2026', description: 'Overage — 12,340 tokens', amount: '$111.06', type: 'overage' },
+  { date: 'Jan 1, 2026', description: 'Scale Plan — Monthly', amount: '$1,490.00', type: 'subscription' },
 ];
 
 export default function Usage() {
@@ -27,57 +28,79 @@ export default function Usage() {
 
   return (
     <div className="space-y-8">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Usage & Billing</h2>
           <p className="mt-1 text-sm text-text-muted">Monitor token credit consumption and manage your subscription.</p>
         </div>
-        <button
-          type="button"
-          className="flex cursor-pointer items-center gap-2 rounded-lg bg-cta px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-cta/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-cta/30"
-        >
-          <CreditCard size={16} aria-hidden />
+        <button className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/30">
+          <CreditCard size={16} />
           Buy More Credits
         </button>
       </div>
 
+      {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Tokens Used" value={totalUsed.toLocaleString()} subtitle={`of ${totalIncluded.toLocaleString()} included`} icon={<BarChart3 size={20} aria-hidden />} />
-        <StatCard label="Current Plan" value="Scale" subtitle="$1,490/mo — 200K tokens" icon={<CreditCard size={20} aria-hidden />} />
-        <StatCard label="Projected Overage" value={`$${projectedOverage}`} subtitle="At current burn rate" icon={<TrendingUp size={20} aria-hidden />} />
-        <StatCard label="Overage Rate" value="$0.009" subtitle="Per additional token" icon={<AlertTriangle size={20} aria-hidden />} />
+        <StatCard
+          label="Tokens Used"
+          value={totalUsed.toLocaleString()}
+          subtitle={`of ${totalIncluded.toLocaleString()} included`}
+          icon={<BarChart3 size={20} />}
+        />
+        <StatCard
+          label="Current Plan"
+          value="Scale"
+          subtitle="$1,490/mo — 200K tokens"
+          icon={<CreditCard size={20} />}
+        />
+        <StatCard
+          label="Projected Overage"
+          value={`$${projectedOverage}`}
+          subtitle="At current burn rate"
+          icon={<TrendingUp size={20} />}
+        />
+        <StatCard
+          label="Overage Rate"
+          value="$0.009"
+          subtitle="Per additional token"
+          icon={<AlertTriangle size={20} />}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
+        {/* Usage bar chart */}
         <div className="lg:col-span-2">
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-text-muted">
-            This Week&apos;s Usage
+            This Week's Usage
           </h3>
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="rounded-xl border border-border bg-bg-card p-5">
+            {/* Progress bar */}
             <div className="mb-6">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-text-muted">Monthly credit usage</span>
                 <span className="font-semibold">
                   {totalUsed.toLocaleString()} / {totalIncluded.toLocaleString()}{' '}
-                  <span className="font-normal text-text-dim">({percentUsed}%)</span>
+                  <span className="text-text-dim font-normal">({percentUsed}%)</span>
                 </span>
               </div>
               <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-border">
                 <div
-                  className="h-full rounded-full bg-cta transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700"
                   style={{ width: `${percentUsed}%` }}
                 />
               </div>
             </div>
 
-            <div className="flex h-40 items-end gap-3">
+            {/* Bar chart */}
+            <div className="flex items-end gap-3 h-40">
               {dailyUsage.map((day) => (
                 <div key={day.day} className="flex flex-1 flex-col items-center gap-1.5">
-                  <span className="font-mono text-[10px] text-text-dim">
+                  <span className="text-[10px] text-text-dim font-mono">
                     {day.tokens.toLocaleString()}
                   </span>
                   <div
-                    className="w-full rounded-t-md bg-cta transition-all duration-500 hover:opacity-90"
+                    className="w-full rounded-t-md bg-gradient-to-t from-primary/60 to-primary transition-all duration-500 hover:from-primary/80 hover:to-primary-light"
                     style={{ height: `${(day.tokens / maxUsage) * 100}%` }}
                   />
                   <span className="text-[11px] font-medium text-text-dim">{day.day}</span>
@@ -87,18 +110,19 @@ export default function Usage() {
           </div>
         </div>
 
+        {/* Billing history */}
         <div>
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-text-muted">
             Recent Charges
           </h3>
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
+          <div className="rounded-xl border border-border bg-bg-card divide-y divide-border">
             {recentCharges.map((charge, i) => (
               <div key={i} className="px-4 py-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">{charge.amount}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      charge.type === 'overage' ? 'bg-warning/10 text-warning' : 'bg-cta/10 text-cta'
+                      charge.type === 'overage' ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary-light'
                     }`}
                   >
                     {charge.type}
@@ -109,9 +133,9 @@ export default function Usage() {
               </div>
             ))}
             <div className="px-4 py-3">
-              <button type="button" className="flex cursor-pointer items-center gap-1 text-xs font-medium text-cta hover:opacity-90">
+              <button className="flex items-center gap-1 text-xs font-medium text-primary-light hover:text-accent-light">
                 View all invoices
-                <ArrowUpRight size={12} aria-hidden />
+                <ArrowUpRight size={12} />
               </button>
             </div>
           </div>
