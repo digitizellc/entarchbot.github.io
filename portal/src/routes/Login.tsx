@@ -71,7 +71,7 @@ export default function Login() {
           </div>
 
           <p className="mt-6 text-center text-xs text-text-dim">
-            Built for teams of 50+ employees. By signing in you agree to our{' '}
+            Built for enterprise teams. By signing in you agree to our{' '}
             <a href="#" className="text-primary-light underline underline-offset-2 hover:text-accent-light">
               Terms
             </a>{' '}

@@ -58,7 +58,7 @@ export default function CtaSection() {
           )}
 
           <p className="mt-4 text-sm text-text-dim">
-            For teams of 50+ employees &middot; White-glove onboarding included &middot; Custom credit plans available
+            For enterprise teams &middot; White-glove onboarding included &middot; Custom credit plans available
           </p>
         </div>
       </div>
