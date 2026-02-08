@@ -189,7 +189,7 @@ function PricingCard({
       <ul className="mb-7 text-left">
         {features.map((f) => (
           <li key={f} className="border-b border-border py-2 text-sm text-text-muted last:border-b-0">
-            <span className="mr-2.5 font-bold text-success">&check;</span>
+            <span className="mr-2.5 font-bold text-success">✓</span>
             {f}
           </li>
         ))}

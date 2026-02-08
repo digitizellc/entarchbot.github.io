@@ -6,19 +6,10 @@ Autonomous enterprise architecture and data-flow documentation bot that works 24
 
 ```
 EntArchBot/
-├── landing/          # Marketing website (static HTML/CSS/JS)
 ├── portal/           # React Vite SPA — customer dashboard
 ├── api/              # Lambda function handlers (coming soon)
 ├── infra/            # AWS SAM infrastructure as code (coming soon)
 └── README.md
-```
-
-## Landing Site
-
-```bash
-cd landing
-python3 -m http.server 8000
-# Visit http://localhost:8000
 ```
 
 ## Portal (React Vite + Auth0)

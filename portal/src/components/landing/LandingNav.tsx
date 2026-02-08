@@ -61,10 +61,10 @@ export default function LandingNav() {
         {/* Actions */}
         <div className="flex items-center gap-4">
           <a
-            href="#cta"
+            href="/login"
             className="hidden cursor-pointer rounded-lg bg-gradient-to-r from-primary to-accent px-5 py-2 text-sm font-semibold text-white shadow-md shadow-primary/35 transition-all duration-250 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/50 sm:inline-flex"
           >
-            Request Demo
+            Login / Sign Up
           </a>
 
           {/* Hamburger */}
@@ -96,13 +96,14 @@ export default function LandingNav() {
                 </a>
               </li>
             ))}
+
             <li>
               <a
-                href="#cta"
+                href="/login"
                 onClick={() => setMenuOpen(false)}
                 className="inline-flex cursor-pointer rounded-lg bg-gradient-to-r from-primary to-accent px-5 py-2 text-sm font-semibold text-white"
               >
-                Request Demo
+                Login / Sign Up
               </a>
             </li>
           </ul>

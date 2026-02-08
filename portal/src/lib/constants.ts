@@ -1,5 +1,5 @@
 // Auth0 configuration — set via environment variables
-export const AUTH0_DOMAIN = import.meta.env.VITE_AUTH0_DOMAIN || 'your-tenant.auth0.com';
+export const AUTH0_DOMAIN = import.meta.env.VITE_AUTH0_DOMAIN || 'auth.entarchbot.com';
 export const AUTH0_CLIENT_ID = import.meta.env.VITE_AUTH0_CLIENT_ID || '';
 export const AUTH0_AUDIENCE = import.meta.env.VITE_AUTH0_AUDIENCE || 'https://api.entarchbot.com';
 export const AUTH0_CALLBACK_URL = import.meta.env.VITE_AUTH0_CALLBACK_URL || window.location.origin;
