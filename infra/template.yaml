@@ -29,6 +29,9 @@ Parameters:
     Type: String
     Default: api
     Description: Subdomain prefix for the API (e.g. api → api.dev.entarchbot.com)
+  Auth0CnameTarget:
+    Type: String
+    Description: Auth0 custom domain CNAME target (e.g. xxx.edge.tenants.us.auth0.com)
 
 Globals:
   Function:
@@ -205,6 +208,19 @@ Resources:
       AliasTarget:
         DNSName: !GetAtt ApiCustomDomain.RegionalDomainName
         HostedZoneId: !GetAtt ApiCustomDomain.RegionalHostedZoneId
+
+  # ============================================================
+  # Route 53 — CNAME for Auth0 custom domain
+  # ============================================================
+  Auth0CnameRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Sub auth.${Environment}.${RootDomain}
+      Type: CNAME
+      TTL: 300
+      ResourceRecords:
+        - !Ref Auth0CnameTarget
 
   # ============================================================
   # Lambda Handlers
