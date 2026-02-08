@@ -146,6 +146,7 @@ Resources:
 
   AuthFunction:
     Type: AWS::Serverless::Function
+    DependsOn: AuthFunctionLogGroup
     Properties:
       FunctionName: !Sub entarchbot-${Environment}-auth
       Handler: dist/middleware/auth.handler
@@ -275,10 +276,38 @@ Resources:
         - !Ref Auth0CnameTarget
 
   # ============================================================
+  # CloudWatch Log Groups — Lambda (1-day retention)
+  # ============================================================
+  AuthFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/entarchbot-${Environment}-auth
+      RetentionInDays: 1
+
+  IntegrationsFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/entarchbot-${Environment}-integrations
+      RetentionInDays: 1
+
+  BotFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/entarchbot-${Environment}-bot
+      RetentionInDays: 1
+
+  UsageFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/entarchbot-${Environment}-usage
+      RetentionInDays: 1
+
+  # ============================================================
   # Lambda Handlers
   # ============================================================
   IntegrationsFunction:
     Type: AWS::Serverless::Function
+    DependsOn: IntegrationsFunctionLogGroup
     Properties:
       FunctionName: !Sub entarchbot-${Environment}-integrations
       Handler: dist/handlers/integrations.handler
@@ -330,6 +359,7 @@ Resources:
 
   BotFunction:
     Type: AWS::Serverless::Function
+    DependsOn: BotFunctionLogGroup
     Properties:
       FunctionName: !Sub entarchbot-${Environment}-bot
       Handler: dist/handlers/bot.handler
@@ -367,6 +397,7 @@ Resources:
 
   UsageFunction:
     Type: AWS::Serverless::Function
+    DependsOn: UsageFunctionLogGroup
     Properties:
       FunctionName: !Sub entarchbot-${Environment}-usage
       Handler: dist/handlers/usage.handler
@@ -467,7 +498,7 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /entarchbot-${Environment}-bot
-      RetentionInDays: 30  # 6 years (HIPAA)
+      RetentionInDays: 1
 
   # ============================================================
   # Step Functions — Bot orchestration workflow
