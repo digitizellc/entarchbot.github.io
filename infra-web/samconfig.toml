@@ -1,0 +1,15 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "entarchbot-dev-web"
+resolve_s3 = true
+s3_prefix = "entarchbot-dev-web"
+region = "us-east-1"
+confirm_changeset = false
+capabilities = "CAPABILITY_IAM"
+disable_rollback = false
+parameter_overrides = "Environment=\"dev\" RootDomain=\"entarchbot.com\" HostedZoneId=\"Z08211703H7R4P7S9XMK\""
+image_repositories = []
+
+[dev.global.parameters]
+region = "us-east-1"
