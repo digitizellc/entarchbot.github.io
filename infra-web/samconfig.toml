@@ -7,8 +7,8 @@ s3_prefix = "entarchbot-dev-web"
 region = "us-east-1"
 confirm_changeset = false
 capabilities = "CAPABILITY_IAM"
-disable_rollback = false
-parameter_overrides = "Environment=\"dev\" RootDomain=\"entarchbot.com\" HostedZoneId=\"Z08211703H7R4P7S9XMK\""
+disable_rollback = true
+parameter_overrides = "Environment=\"dev\" RootDomain=\"entarchbot.com\""
 image_repositories = []
 
 [dev.global.parameters]

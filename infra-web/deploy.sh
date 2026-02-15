@@ -85,14 +85,38 @@ CONFIG_JS="$PORTAL_DIR/dist/config.js"
 
 echo "  Generated: $CONFIG_JS"
 
-# # ── 3. Deploy SAM stack (CloudFront + S3 + ACM + DNS) ────────
-# echo ""
-# echo "▸ Deploying CloudFormation stack: $STACK_NAME"
-# cd "$INFRA_WEB_DIR"
-# sam build
-# sam deploy --config-env "$ENV"
+# ── 3. Fetch HostedZoneId from main infra stack ──────────────
+ZONE_NAME="${ENV}.entarchbot.com"
 
-# ── 4. Get stack outputs ──────────────────────────────────────
+echo ""
+echo "▸ Looking up Route 53 Hosted Zone for $ZONE_NAME..."
+HOSTED_ZONE_ID=$(aws route53 list-hosted-zones-by-name \
+  --dns-name "$ZONE_NAME" \
+  --max-items 1 \
+  --query "HostedZones[?Name=='${ZONE_NAME}.'].Id" \
+  --output text | sed 's|/hostedzone/||')
+
+if [ -z "$HOSTED_ZONE_ID" ] || [ "$HOSTED_ZONE_ID" = "None" ]; then
+  echo "ERROR: Could not find Route 53 hosted zone for $ZONE_NAME"
+  exit 1
+fi
+echo "  HostedZoneId: $HOSTED_ZONE_ID"
+
+# ── 4. Deploy SAM stack (CloudFront + S3 + ACM + DNS) ────────
+echo ""
+echo "▸ Running sam build..."
+cd "$INFRA_WEB_DIR"
+sam build
+
+echo ""
+echo "▸ Deploying SAM stack (config-env: $ENV)..."
+sam deploy --config-env "$ENV" \
+  --parameter-overrides \
+    "Environment=$ENV" \
+    "RootDomain=entarchbot.com" \
+    "HostedZoneId=$HOSTED_ZONE_ID"
+
+# ── 5. Get stack outputs ──────────────────────────────────────
 echo ""
 echo "▸ Fetching stack outputs..."
 BUCKET_NAME=$(aws cloudformation describe-stacks \
@@ -110,7 +134,7 @@ DISTRIBUTION_ID=$(aws cloudformation describe-stacks \
 echo "  Bucket:       $BUCKET_NAME"
 echo "  Distribution: $DISTRIBUTION_ID"
 
-# ── 5. Sync dist to S3 ───────────────────────────────────────
+# ── 6. Sync dist to S3 ───────────────────────────────────────
 echo ""
 echo "▸ Uploading portal/dist to s3://$BUCKET_NAME..."
 aws s3 sync "$PORTAL_DIR/dist/" "s3://$BUCKET_NAME/" \
@@ -125,7 +149,7 @@ aws s3 cp "$CONFIG_JS" "s3://$BUCKET_NAME/config.js" \
   --content-type "application/javascript" \
   --region us-east-1
 
-# ── 6. Invalidate CloudFront cache ───────────────────────────
+# ── 7. Invalidate CloudFront cache ───────────────────────────
 echo ""
 echo "▸ Invalidating CloudFront cache..."
 INVALIDATION_ID=$(aws cloudfront create-invalidation \

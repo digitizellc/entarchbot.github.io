@@ -278,8 +278,6 @@ Resources:
     Type: AWS::CertificateManager::Certificate
     Properties:
       DomainName: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
-      SubjectAlternativeNames:
-        - !Sub "*.${Environment}.${RootDomain}"
       ValidationMethod: DNS
       DomainValidationOptions:
         - DomainName: !Sub ${ApiSubdomain}.${Environment}.${RootDomain}
